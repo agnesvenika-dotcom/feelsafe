@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>feelssafe — Tempat suaramu aman</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#172a3d;
+  --surface:#1f3650;
+  --ink:#e4eefa;
+  --muted:#a9bfd8;
+  --accent:#f4b6c8;
+  --link:#f6b8cd;
+  --soft:#4a3a4c;
+  --slate:#7f9fc0;
+  --line:#2f4a66;
+  --on-accent:#3a2a33;
+  --w1:rgba(244,182,200,.1);
+  --w2:rgba(140,190,240,.08);
+  color-scheme:dark;
+}
+
+body.light-mode{
+  --bg:#fff8fa;
+  --surface:#ffffff;
+  --ink:#263547;
+  --muted:#566980;
+  --accent:#e58aa6;
+  --link:#c95d80;
+  --soft:#f7dfe7;
+  --slate:#9bb1c9;
+  --line:#ebd3dc;
+  --on-accent:#ffffff;
+  --w1:rgba(244,182,200,.25);
+  --w2:rgba(169,214,185,.22);
+  color-scheme:light;
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:75px}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at 12% 8%,var(--w1),transparent 42%),
+             radial-gradient(circle at 92% 40%,var(--w1),transparent 40%),
+             radial-gradient(circle at 15% 88%,var(--w2),transparent 42%),
+             radial-gradient(circle at 80% 95%,var(--w1),transparent 38%),
+             var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  font:400 1rem/1.65 Nunito,system-ui,sans-serif;
+  transition:background-color .35s ease, color .35s ease;
+}
+
+/* --- 1. SPLASH VIDEO OVERLAY --- */
+#video-splash{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#0e1924;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transition:opacity .7s ease, visibility .7s ease;
+}
+#video-splash.hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+#video-splash video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+}
+.splash-backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(15, 27, 40, 0.35);
+  z-index:2;
+}
+.splash-center{
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:1.5rem;
+}
+.enter-btn{
+  background:rgba(244, 182, 200, 0.92);
+  color:#2b1d25;
+  border:2px solid #fff;
+  border-radius:999px;
+  padding:1rem 2.8rem;
+  font:700 1.2rem Fraunces,Georgia,serif;
+  letter-spacing:.04em;
+  cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  backdrop-filter:blur(6px);
+  transition:transform .25s ease, background .25s ease;
+}
+.enter-btn:hover{
+  transform:scale(1.06);
+  background:#f4b6c8;
+}
+
+/* --- TYPOGRAPHY & LAYOUT --- */
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15;margin:0 0 .6em;text-transform:capitalize}
+h1{font-size:clamp(2.8rem,10vw,5.8rem);line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+h3{font-size:1.4rem}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* --- HEADER & CONTROLS --- */
+header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top,0px);
+  transition:background-color .35s ease;
+}
+nav{
+  max-width:1040px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:.8rem 1.25rem;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+.brand{font:700 1.5rem Fraunces,Georgia,serif;text-decoration:none;color:var(--ink)}
+nav ul{display:flex;gap:1.1rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;align-items:center}
+nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:600}
+nav ul a:hover{color:var(--link)}
+
+.controls{display:flex;gap:.5rem;align-items:center}
+.pill-btn{
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:.35rem .8rem;
+  font:700 .82rem Nunito,sans-serif;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+.pill-btn:hover{border-color:var(--accent);color:var(--link)}
+
+section{max-width:960px;margin:auto;padding:4rem 1.25rem}
+.hero{min-height:76vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hero p{max-width:36rem;color:var(--muted);font-size:1.2rem}
+.btn{
+  display:inline-block;
+  background:var(--accent);
+  color:var(--on-accent);
+  border:0;
+  border-radius:999px;
+  padding:.85rem 2rem;
+  font:700 1rem Nunito,sans-serif;
+  text-decoration:none;
+  cursor:pointer;
+  transition:filter .2s ease;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
+.lead{max-width:42rem;color:var(--muted);font-size:1.1rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem 2.5rem;margin-top:2.5rem}
+.grid h3{border-bottom:2px solid var(--soft);padding-bottom:.35rem}
+.grid ul,.grid ol{margin:0;padding-left:1.2rem}
+.grid li{margin:.4rem 0}
+.grid b{font-weight:600}
+
+.law{
+  background:var(--surface);
+  border-left:4px solid var(--accent);
+  padding:1.25rem 1.5rem;
+  border-radius:0 12px 12px 0;
+  margin-top:1.5rem;
+}
+.law ul{margin:.5rem 0 0;padding-left:1.2rem}
+
+/* --- 3. SEARCH EXTERNAL CASES --- */
+.search-box{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:1.75rem;
+  margin-top:1.5rem;
+}
+.search-bar{
+  display:flex;
+  gap:.7rem;
+  flex-wrap:wrap;
+  margin-top:.8rem;
+}
+.search-bar input{flex:1;min-width:220px}
+.quick-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.tag-btn{
+  background:var(--bg);
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:.35rem .9rem;
+  font-size:.85rem;
+  cursor:pointer;
+}
+.tag-btn:hover{border-color:var(--accent);color:var(--ink)}
+
+/* --- FORMS --- */
+form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.75rem;margin-top:1.5rem;max-width:620px}
+label,legend{display:block;font-weight:600;margin:1.1rem 0 .35rem;font-size:.95rem}
+legend{padding:0}
+fieldset{border:0;margin:0;padding:0}
+input[type=text],select,textarea{
+  width:100%;
+  font:inherit;
+  color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--slate);
+  border-radius:10px;
+  padding:.7rem .85rem;
+}
+input[type=file]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px dashed var(--slate);border-radius:10px;padding:.7rem}
+textarea{min-height:110px;resize:vertical}
+.chk{display:flex;gap:.6rem;align-items:center;font-weight:400;margin:.3rem 0}
+.chk input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+form .btn{width:100%;margin-top:1.5rem}
+.note{font-size:.85rem;color:var(--muted);margin-top:.9rem}
+
+/* --- 5. ENCOURAGEMENT CLOSING --- */
+.closing-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-top:4px solid var(--accent);
+  border-radius:20px;
+  padding:2.5rem 2rem;
+  text-align:center;
+  max-width:760px;
+  margin:2rem auto 0;
+  box-shadow:0 12px 32px rgba(0,0,0,.12);
+}
+.closing-card p{
+  font-size:1.12rem;
+  line-height:1.75;
+  margin:0 0 1.2rem;
+}
+.closing-affirmation{
+  font-family:Fraunces,Georgia,serif;
+  font-size:1.35rem !important;
+  font-weight:700;
+  color:var(--link);
+}
+.closing-sign{
+  font-weight:700;
+  font-size:1.05rem !important;
+  color:var(--ink);
+  margin-bottom:0 !important;
+}
+
+footer{border-top:1px solid var(--line);text-align:center;padding:3rem 1.25rem 3.5rem}
+footer p{margin:.3rem 0;color:var(--muted)}
+footer .tel{font:700 1.6rem Fraunces,Georgia,serif;color:var(--ink);text-decoration:none}
+
+main,footer{position:relative;z-index:1}
+.deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deco svg{position:absolute;opacity:.55;filter:url(#wc)}
+
+.d7{width:100px;height:150px;top:40%;left:-30px;transform:rotate(70deg)}.d8{width:120px;height:120px;top:55%;right:-35px}
+.d9{width:90px;height:140px;bottom:150px;right:130px;transform:rotate(-50deg)}.d10{width:150px;height:150px;bottom:-45px;left:38%}
+.d11{width:90px;height:140px;top:-30px;left:150px;transform:rotate(160deg)}.d12{width:100px;height:100px;top:-35px;right:190px}
+.d13{width:260px;height:260px;right:-90px;bottom:25%}.d14{width:60px;height:60px;top:30%;left:40px}.d15{width:60px;height:90px;top:25%;right:20px;transform:rotate(40deg)}
+.d16{width:80px;height:80px;bottom:90px;left:22%}.d17{width:140px;height:210px;bottom:-60px;left:55%;transform:rotate(-20deg)}.d18{width:50px;height:50px;top:70px;left:28%}
+.d19{width:120px;height:120px;top:62%;left:-40px}.d20{width:50px;height:75px;top:12%;left:60px;transform:rotate(100deg)}.d21{width:90px;height:90px;bottom:35%;right:3%}
+.d22{width:80px;height:120px;bottom:18%;left:6px;transform:rotate(200deg)}.d23{width:70px;height:70px;top:5%;right:40%}.d24{width:55px;height:55px;bottom:8%;right:28%}
+.d25{width:340px;height:340px;top:-110px;left:-120px}.d26{width:280px;height:280px;top:8%;right:-110px}.d27{width:180px;height:270px;top:18%;left:-60px;transform:rotate(55deg)}
+.d28{width:150px;height:150px;bottom:6%;left:-50px}.d29{width:160px;height:240px;bottom:28%;right:-40px;transform:rotate(-60deg)}.d30{width:70px;height:70px;top:48%;right:2%}
+.d31{width:90px;height:90px;bottom:42%;left:3%}.d32{width:70px;height:105px;top:4%;right:12%;transform:rotate(130deg)}.d33{width:65px;height:65px;top:47%;left:8%}
+.d34{width:100px;height:150px;bottom:2%;left:38%;transform:rotate(80deg)}.d35{width:110px;height:110px;bottom:4%;right:18%}.d36{width:45px;height:45px;top:20%;right:8%}
+.d37{width:120px;height:180px;top:70%;right:-30px;transform:rotate(130deg)}.d38{width:200px;height:200px;top:33%;left:-85px}.d39{width:55px;height:85px;bottom:50%;left:12px;transform:rotate(20deg)}.d40{width:45px;height:45px;bottom:30%;right:6%}
+.d1{width:190px;height:190px;top:50px;left:-60px}.d2{width:130px;height:130px;top:200px;right:-40px;opacity:.3}
+.d3{width:110px;height:170px;bottom:-30px;left:10px;transform:rotate(25deg)}.d4{width:210px;height:210px;bottom:-60px;right:-50px}
+.d5{width:90px;height:140px;top:90px;right:60px;transform:rotate(-30deg)}.d6{width:100px;height:100px;bottom:200px;left:-35px;opacity:.3}
+@media (max-width:600px){
+  .d26,.d29,.d30,.d31,.d32,.d33,.d35,.d36,.d37,.d39,.d40,.d2,.d5,.d6,.d9,.d11,.d14,.d15,.d18,.d20,.d21,.d23,.d24{display:none}
+  .d25{width:200px;height:200px;top:-70px;left:-70px}.d38{width:120px;height:120px}.d27{width:110px;height:165px}
+  .d1{width:130px;height:130px}.d4{width:140px;height:140px}.d13{width:150px;height:150px}
+  .d7{width:70px;height:105px}.d8{width:80px;height:80px}.d10{left:20%;width:110px;height:110px}.d12{right:20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.logo{width:min(240px,55vw);height:auto;margin:0 0 1rem}
+</style>
+</head>
+<body>
+
+<!-- 1. VIDEO SPLASH SCREEN (Ganti 'intro.mp4' sesuai nama file video di repo GitHub kamu) -->
+<div id="video-splash" role="dialog" aria-label="Intro Video">
+  <video id="intro-video" autoplay loop muted playsinline>
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+  <div class="splash-backdrop"></div>
+  <div class="splash-center">
+    <button id="enter-site-btn" class="enter-btn" data-i18n="enter_btn">Masuk</button>
+  </div>
+</div>
+
+<!-- SVG WATERCOLOR DECORATIONS -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="wc" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" result="d"/><feGaussianBlur in="d" stdDeviation=".9"/></filter>
+<symbol id="flower" viewBox="-50 -50 100 100"><g fill="#f2a0bb" fill-opacity=".72"><ellipse cx="0" cy="-26" rx="13" ry="24"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(60)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(120)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(180)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(240)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(300)"/></g><circle r="8" fill="#d0668c"/></symbol>
+<symbol id="blush" viewBox="-50 -50 100 100"><g fill="#f9cfdc" fill-opacity=".8"><ellipse cx="0" cy="-26" rx="15" ry="24"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(72)"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(144)"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(216)"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(288)"/></g><circle r="7" fill="#e99bb4"/></symbol>
+<symbol id="daisy" viewBox="-50 -50 100 100"><g fill="#fff" fill-opacity=".9" stroke="#f5c3d3" stroke-width="1.5"><ellipse cx="0" cy="-30" rx="9" ry="19"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(45)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(90)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(135)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(180)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(225)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(270)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(315)"/></g><circle r="10" fill="#f7d98c"/></symbol>
+<symbol id="leaf" viewBox="0 0 60 100"><path d="M30 98C2 70 4 25 30 2c26 23 28 68 0 96z" fill="#a9d6b9" fill-opacity=".8"/><path d="M30 95V12" stroke="#fff" stroke-opacity=".6" fill="none" stroke-width="1.5"/></symbol>
+</defs></svg>
+<div class="deco" aria-hidden="true">
+<svg class="d1"><use href="#flower"/></svg><svg class="d2"><use href="#blush"/></svg><svg class="d3"><use href="#leaf"/></svg><svg class="d4"><use href="#flower"/></svg><svg class="d5"><use href="#leaf"/></svg><svg class="d6"><use href="#blush"/></svg><svg class="d7"><use href="#leaf"/></svg><svg class="d8"><use href="#blush"/></svg><svg class="d9"><use href="#leaf"/></svg><svg class="d10"><use href="#flower"/></svg><svg class="d11"><use href="#leaf"/></svg><svg class="d12"><use href="#blush"/></svg><svg class="d13"><use href="#daisy"/></svg><svg class="d14"><use href="#flower"/></svg><svg class="d15"><use href="#leaf"/></svg><svg class="d16"><use href="#daisy"/></svg><svg class="d17"><use href="#leaf"/></svg><svg class="d18"><use href="#blush"/></svg><svg class="d19"><use href="#daisy"/></svg><svg class="d20"><use href="#leaf"/></svg><svg class="d21"><use href="#flower"/></svg><svg class="d22"><use href="#leaf"/></svg><svg class="d23"><use href="#blush"/></svg><svg class="d24"><use href="#daisy"/></svg><svg class="d25"><use href="#flower"/></svg><svg class="d26"><use href="#blush"/></svg><svg class="d27"><use href="#leaf"/></svg><svg class="d28"><use href="#daisy"/></svg><svg class="d29"><use href="#leaf"/></svg><svg class="d30"><use href="#flower"/></svg><svg class="d31"><use href="#blush"/></svg><svg class="d32"><use href="#leaf"/></svg><svg class="d33"><use href="#daisy"/></svg><svg class="d34"><use href="#leaf"/></svg><svg class="d35"><use href="#flower"/></svg><svg class="d36"><use href="#blush"/></svg><svg class="d37"><use href="#leaf"/></svg><svg class="d38"><use href="#daisy"/></svg><svg class="d39"><use href="#leaf"/></svg><svg class="d40"><use href="#flower"/></svg>
+</div>
+
+<header><nav>
+  <a class="brand" href="#beranda">feelssafe</a>
+  <ul>
+    <li><a href="#kenali" data-i18n="nav_kenali">Kenali</a></li>
+    <li><a href="#kasus" data-i18n="nav_kasus">Cari Kasus</a></li>
+    <li><a href="#hakmu" data-i18n="nav_hakmu">Hakmu</a></li>
+    <li><a href="#lapor" data-i18n="nav_lapor">Lapor</a></li>
+    <li><a href="#saran" data-i18n="nav_saran">Saran</a></li>
+    <li><a href="#kontak" data-i18n="nav_kontak">Kontak</a></li>
+  </ul>
+  <div class="controls">
+    <button id="lang-toggle" class="pill-btn" aria-label="Ganti Bahasa">EN</button>
+    <button id="theme-toggle" class="pill-btn" aria-label="Ganti Tema">☀️ Bright</button>
+  </div>
+</nav></header>
+
+<main>
+<section class="hero" id="beranda">
+  <img class="logo" src="data:image/png;base64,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" alt="Logo feelssafe">
+  <h1 data-i18n="hero_title">Tempat Suaramu Merasa Aman</h1>
+  <p data-i18n="hero_desc">feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.</p>
+  <div class="row">
+    <a class="btn" href="#lapor" data-i18n="hero_btn1">Laporkan sekarang</a>
+    <a class="btn alt" href="#kenali" data-i18n="hero_btn2">Pelajari dulu</a>
+  </div>
+</section>
+
+<section id="kenali">
+  <h2 data-i18n="kenali_title">Kenali Cyberbullying</h2>
+  <p class="lead" data-i18n="kenali_lead">Cyberbullying adalah tindakan perundungan yang dilakukan melalui media digital, seperti Instagram, WhatsApp, TikTok, dan platform online lainnya.</p>
+  <div class="grid">
+    <div>
+      <h3 data-i18n="jenis_title">Jenis-Jenis</h3>
+      <ul>
+        <li data-i18n="jenis_1"><b>Harassment:</b> mengirim pesan atau komentar kasar.</li>
+        <li data-i18n="jenis_2"><b>Cyberstalking:</b> mengawasi atau mengganggu seseorang secara online.</li>
+        <li data-i18n="jenis_3"><b>Impersonation:</b> menyamar menggunakan identitas orang lain.</li>
+        <li data-i18n="jenis_4"><b>Outing:</b> menyebarkan rahasia atau informasi pribadi tanpa izin.</li>
+        <li data-i18n="jenis_5"><b>Exclusion:</b> mengucilkan seseorang dari grup online.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-i18n="dampak_title">Dampaknya</h3>
+      <ul>
+        <li data-i18n="dampak_1">Menurunnya rasa percaya diri</li>
+        <li data-i18n="dampak_2">Stres dan kecemasan</li>
+        <li data-i18n="dampak_3">Gangguan kesehatan mental</li>
+        <li data-i18n="dampak_4">Menarik diri dari lingkungan sosial</li>
+        <li data-i18n="dampak_5">Menurunnya konsentrasi belajar</li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-i18n="cara_title">Cara Menghadapinya</h3>
+      <ol>
+        <li data-i18n="cara_1">Jangan membalas tindakan pelaku.</li>
+        <li data-i18n="cara_2">Simpan bukti berupa screenshot.</li>
+        <li data-i18n="cara_3">Blokir dan laporkan akun pelaku.</li>
+        <li data-i18n="cara_4">Ceritakan kepada orang terpercaya.</li>
+        <li data-i18n="cara_5">Cari bantuan jika diperlukan.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PENCARIAN KASUS CYBERBULLYING (TERHUBUNG KE WEB LUAR) -->
+<section id="kasus">
+  <h2 data-i18n="kasus_title">Telusuri Kasus Cyberbullying</h2>
+  <p class="lead" data-i18n="kasus_lead">Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.</p>
+  <div class="search-box">
+    <label for="case-query" data-i18n="kasus_label">Kata kunci pencarian kasus</label>
+    <div class="search-bar">
+      <input type="text" id="case-query" data-i18n-placeholder="kasus_ph" placeholder="Contoh: kasus cyberbullying remaja Indonesia...">
+      <button type="button" class="btn" id="btn-search-news" data-i18n="btn_news">Cari Berita</button>
+      <button type="button" class="btn alt" id="btn-search-scholar" data-i18n="btn_scholar">Jurnal & Artikel</button>
+    </div>
+    <div class="quick-tags">
+      <button type="button" class="tag-btn" data-query="kasus cyberbullying viral Indonesia" data-i18n="tag_1"># Kasus Viral Indonesia</button>
+      <button type="button" class="tag-btn" data-query="hukum pelaku cyberbullying UU ITE" data-i18n="tag_2"># Putusan Hukum UU ITE</button>
+      <button type="button" class="tag-btn" data-query="doxing dan cyberstalking kasus" data-i18n="tag_3"># Kasus Doxing & Stalking</button>
+      <button type="button" class="tag-btn" data-query="cyberbullying cases global impact" data-i18n="tag_4"># Global Cases</button>
+    </div>
+  </div>
+</section>
+
+<section id="hakmu">
+  <h2 data-i18n="hakmu_title">Kenali Hakmu</h2>
+  <p class="lead" data-i18n="hakmu_lead">Di Indonesia, ada beberapa dasar hukum yang berkaitan dengan cyberbullying:</p>
+  <div class="law">
+    <ul>
+      <li data-i18n="law_1">UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE</li>
+      <li data-i18n="law_2">UU No. 1 Tahun 2023 tentang KUHP</li>
+      <li data-i18n="law_3">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</li>
+    </ul>
+  </div>
+</section>
+
+<section id="lapor">
+  <h2 data-i18n="lapor_title">Form Pelaporan</h2>
+  <p class="lead" data-i18n="lapor_lead">Isi seperlunya. Nama boleh dikosongkan. Setelah menekan tombol kirim, laporanmu akan terbuka sebagai pesan WhatsApp ke nomor kontak kami.</p>
+  <form id="f">
+    <label for="nama" data-i18n="form_nama">Nama (opsional)</label>
+    <input type="text" id="nama" autocomplete="name">
+    
+    <label for="kontak-pelapor" data-i18n="form_kontak">Kontak yang bisa dihubungi</label>
+    <input type="text" id="kontak-pelapor" autocomplete="off">
+    
+    <label for="jenis" data-i18n="form_jenis">Jenis cyberbullying yang dihadapi</label>
+    <select id="jenis">
+      <option value="Harassment">Harassment</option>
+      <option value="Cyberstalking">Cyberstalking</option>
+      <option value="Impersonation">Impersonation</option>
+      <option value="Outing">Outing</option>
+      <option value="Exclusion">Exclusion</option>
+      <option value="Lainnya / Other" data-i18n="opt_other">Lainnya / belum tahu</option>
+    </select>
+    
+    <label for="kronologi" data-i18n="form_kronologi">Kronologi kejadian</label>
+    <textarea id="kronologi" required></textarea>
+    
+    <label for="platform" data-i18n="form_platform">Platform tempat kejadian berlangsung</label>
+    <input type="text" id="platform" data-i18n-placeholder="form_platform_ph" placeholder="Contoh: Instagram, WhatsApp, TikTok">
+    
+    <label for="bukti" data-i18n="form_bukti">Bukti berupa tautan</label>
+    <input type="text" id="bukti" data-i18n-placeholder="form_bukti_ph" placeholder="Tempel tautan (opsional)">
+    
+    <label for="foto" data-i18n="form_foto">Lampirkan foto atau screenshot</label>
+    <input type="file" id="foto" accept="image/*" multiple>
+    <p class="note" id="fl" data-i18n="form_foto_note">Di HP, foto ikut terlampir saat kamu memilih WhatsApp. Di komputer, kirim fotonya manual di chat WhatsApp yang terbuka.</p>
+    
+    <fieldset>
+      <legend data-i18n="form_bantuan">Bantuan apa yang bisa kami berikan? (boleh pilih keduanya)</legend>
+      <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Psikologis"> <span data-i18n="chk_psikolog">Pendampingan psikologis</span></label>
+      <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Hukum"> <span data-i18n="chk_hukum">Pendampingan hukum</span></label>
+    </fieldset>
+    
+    <button class="btn" type="submit" data-i18n="form_submit">Kirim laporan</button>
+    <p class="note" data-i18n="form_pass_note">Jangan pernah mengirimkan kata sandi.</p>
+  </form>
+</section>
+
+<section id="saran">
+  <h2 data-i18n="saran_title">Kritik Dan Saran</h2>
+  <p class="lead" data-i18n="saran_lead">Ceritakan pendapatmu agar feelssafe bisa menjadi tempat yang lebih baik.</p>
+  <form id="s">
+    <label for="sn" data-i18n="saran_nama">Nama (opsional)</label>
+    <input type="text" id="sn" autocomplete="name">
+    <label for="sp" data-i18n="saran_pesan">Kritik dan saran</label>
+    <textarea id="sp" required></textarea>
+    <button class="btn" type="submit" data-i18n="saran_submit">Kirim Kritik dan Saran</button>
+  </form>
+</section>
+
+<!-- 5. PENUTUP KATA-KATA PENYEMANGAT -->
+<section id="penutup">
+  <div class="closing-card">
+    <p data-i18n="closing_body">Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.</p>
+    <p class="closing-affirmation">You are valued. You are enough. You are not alone.</p>
+    <p class="closing-sign">feelssafe — Your story matters, your safety comes first. 💗</p>
+  </div>
+</section>
+</main>
+
+<footer id="kontak">
+  <h2 data-i18n="footer_title">Butuh Bicara Langsung?</h2>
+  <p data-i18n="footer_desc">Hubungi kami di nomor ini.</p>
+  <a class="tel" href="tel:+6289514186218">+62 895-1418-6218</a>
+  <p style="margin-top:1.5rem" data-i18n="footer_tag">feelssafe — berani bersuara, bebas dari luka.</p>
+</footer>
+
+<script>
+// --- 1. SPLASH SCREEN LOGIC ---
+const splash = document.getElementById('video-splash');
+const enterBtn = document.getElementById('enter-site-btn');
+const introVideo = document.getElementById('intro-video');
+
+// Kunci scroll saat layar video tampil
+document.body.style.overflow = 'hidden';
+
+enterBtn.addEventListener('click', () => {
+  splash.classList.add('hidden');
+  document.body.style.overflow = '';
+  // Jeda video setelah transisi selesai agar hemat baterai/CPU
+  setTimeout(() => { if(introVideo) introVideo.pause(); }, 750);
+});
+
+// --- 4. BRIGHT & DARK MODE TOGGLE ---
+const themeBtn = document.getElementById('theme-toggle');
+let isLight = false;
+
+themeBtn.addEventListener('click', () => {
+  isLight = !isLight;
+  document.body.classList.toggle('light-mode', isLight);
+  updateThemeButton();
+});
+
+function updateThemeButton() {
+  if (currentLang === 'id') {
+    themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Bright';
+  } else {
+    themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Bright';
+  }
+}
+
+// --- 2. BILINGUAL (ID & EN) DICTIONARY ---
+const dict = {
+  id: {
+    enter_btn: "Masuk",
+    nav_kenali: "Kenali",
+    nav_kasus: "Cari Kasus",
+    nav_hakmu: "Hakmu",
+    nav_lapor: "Lapor",
+    nav_saran: "Saran",
+    nav_kontak: "Kontak",
+    hero_title: "Tempat Suaramu Merasa Aman",
+    hero_desc: "feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.",
+    hero_btn1: "Laporkan sekarang",
+    hero_btn2: "Pelajari dulu",
+    kenali_title: "Kenali Cyberbullying",
+    kenali_lead: "Cyberbullying adalah tindakan perundungan yang dilakukan melalui media digital, seperti Instagram, WhatsApp, TikTok, dan platform online lainnya.",
+    jenis_title: "Jenis-Jenis",
+    jenis_1: "<b>Harassment:</b> mengirim pesan atau komentar kasar.",
+    jenis_2: "<b>Cyberstalking:</b> mengawasi atau mengganggu seseorang secara online.",
+    jenis_3: "<b>Impersonation:</b> menyamar menggunakan identitas orang lain.",
+    jenis_4: "<b>Outing:</b> menyebarkan rahasia atau informasi pribadi tanpa izin.",
+    jenis_5: "<b>Exclusion:</b> mengucilkan seseorang dari grup online.",
+    dampak_title: "Dampaknya",
+    dampak_1: "Menurunnya rasa percaya diri",
+    dampak_2: "Stres dan kecemasan",
+    dampak_3: "Gangguan kesehatan mental",
+    dampak_4: "Menarik diri dari lingkungan sosial",
+    dampak_5: "Menurunnya konsentrasi belajar",
+    cara_title: "Cara Menghadapinya",
+    cara_1: "Jangan membalas tindakan pelaku.",
+    cara_2: "Simpan bukti berupa screenshot.",
+    cara_3: "Blokir dan laporkan akun pelaku.",
+    cara_4: "Ceritakan kepada orang terpercaya.",
+    cara_5: "Cari bantuan jika diperlukan.",
+    kasus_title: "Telusuri Kasus Cyberbullying",
+    kasus_lead: "Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.",
+    kasus_label: "Kata kunci pencarian kasus",
+    kasus_ph: "Contoh: kasus cyberbullying remaja Indonesia...",
+    btn_news: "Cari Berita",
+    btn_scholar: "Jurnal & Artikel",
+    tag_1: "# Kasus Viral Indonesia",
+    tag_2: "# Putusan Hukum UU ITE",
+    tag_3: "# Kasus Doxing & Stalking",
+    tag_4: "# Global Cases",
+    hakmu_title: "Kenali Hakmu",
+    hakmu_lead: "Di Indonesia, ada beberapa dasar hukum yang berkaitan dengan cyberbullying:",
+    law_1: "UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE",
+    law_2: "UU No. 1 Tahun 2023 tentang KUHP",
+    law_3: "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi",
+    lapor_title: "Form Pelaporan",
+    lapor_lead: "Isi seperlunya. Nama boleh dikosongkan. Setelah menekan tombol kirim, laporanmu akan terbuka sebagai pesan WhatsApp ke nomor kontak kami.",
+    form_nama: "Nama (opsional)",
+    form_kontak: "Kontak yang bisa dihubungi",
+    form_jenis: "Jenis cyberbullying yang dihadapi",
+    opt_other: "Lainnya / belum tahu",
+    form_kronologi: "Kronologi kejadian",
+    form_platform: "Platform tempat kejadian berlangsung",
+    form_platform_ph: "Contoh: Instagram, WhatsApp, TikTok",
+    form_bukti: "Bukti berupa tautan",
+    form_bukti_ph: "Tempel tautan (opsional)",
+    form_foto: "Lampirkan foto atau screenshot",
+    form_foto_note: "Di HP, foto ikut terlampir saat kamu memilih WhatsApp. Di komputer, kirim fotonya manual di chat WhatsApp yang terbuka.",
+    form_bantuan: "Bantuan apa yang bisa kami berikan? (boleh pilih keduanya)",
+    chk_psikolog: "Pendampingan psikologis",
+    chk_hukum: "Pendampingan hukum",
+    form_submit: "Kirim laporan",
+    form_pass_note: "Jangan pernah mengirimkan kata sandi.",
+    saran_title: "Kritik Dan Saran",
+    saran_lead: "Ceritakan pendapatmu agar feelssafe bisa menjadi tempat yang lebih baik.",
+    saran_nama: "Nama (opsional)",
+    saran_pesan: "Kritik dan saran",
+    saran_submit: "Kirim Kritik dan Saran",
+    closing_body: "Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.",
+    footer_title: "Butuh Bicara Langsung?",
+    footer_desc: "Hubungi kami di nomor ini.",
+    footer_tag: "feelssafe — berani bersuara, bebas dari luka."
+  },
+  en: {
+    enter_btn: "Enter",
+    nav_kenali: "Learn",
+    nav_kasus: "Search Cases",
+    nav_hakmu: "Your Rights",
+    nav_lapor: "Report",
+    nav_saran: "Feedback",
+    nav_kontak: "Contact",
+    hero_title: "Where Your Voice Feels Safe",
+    hero_desc: "feelssafe is a safe and comforting space for victims or witnesses of cyberbullying to report incidents while protecting reporter privacy.",
+    hero_btn1: "Report now",
+    hero_btn2: "Learn first",
+    kenali_title: "Understand Cyberbullying",
+    kenali_lead: "Cyberbullying is bullying that takes place over digital devices and platforms such as Instagram, WhatsApp, TikTok, and online communities.",
+    jenis_title: "Types",
+    jenis_1: "<b>Harassment:</b> sending offensive or abusive messages and comments.",
+    jenis_2: "<b>Cyberstalking:</b> monitoring, tracking, or intimidating someone online.",
+    jenis_3: "<b>Impersonation:</b> pretending to be someone else using their identity.",
+    jenis_4: "<b>Outing:</b> sharing someone's secrets or private data without consent.",
+    jenis_5: "<b>Exclusion:</b> intentionally leaving someone out of an online group.",
+    dampak_title: "Impacts",
+    dampak_1: "Decreased self-esteem and confidence",
+    dampak_2: "Stress and chronic anxiety",
+    dampak_3: "Mental health struggles",
+    dampak_4: "Social withdrawal and isolation",
+    dampak_5: "Decline in academic focus",
+    cara_title: "How to Cope",
+    cara_1: "Do not retaliate or respond to the bully.",
+    cara_2: "Save evidence such as screenshots and links.",
+    cara_3: "Block and report the perpetrator's account.",
+    cara_4: "Talk to a trusted friend, parent, or counselor.",
+    cara_5: "Seek professional help when needed.",
+    kasus_title: "Explore Past Cyberbullying Cases",
+    kasus_lead: "Search and learn from documented cyberbullying cases across trusted news outlets and academic publications.",
+    kasus_label: "Case search keywords",
+    kasus_ph: "Example: cyberbullying legal cases...",
+    btn_news: "Search News",
+    btn_scholar: "Journals & Articles",
+    tag_1: "# Viral Cases Indonesia",
+    tag_2: "# ITE Law Verdicts",
+    tag_3: "# Doxing & Stalking Cases",
+    tag_4: "# Global Cases",
+    hakmu_title: "Know Your Rights",
+    hakmu_lead: "In Indonesia, several legal frameworks protect victims against cyberbullying:",
+    law_1: "Law No. 1 of 2024 (Second Amendment to the Electronic Information & Transactions Law / UU ITE)",
+    law_2: "Law No. 1 of 2023 (Indonesian Criminal Code / KUHP)",
+    law_3: "Law No. 27 of 2022 (Personal Data Protection Law)",
+    lapor_title: "Report Form",
+    lapor_lead: "Fill in only what you're comfortable sharing. Your name is optional. Clicking submit opens a pre-filled WhatsApp message to our contact.",
+    form_nama: "Name (optional)",
+    form_kontak: "Contact info (how we can reach you)",
+    form_jenis: "Type of cyberbullying experienced",
+    opt_other: "Other / not sure",
+    form_kronologi: "Chronology of the incident",
+    form_platform: "Platform where it happened",
+    form_platform_ph: "Example: Instagram, WhatsApp, TikTok",
+    form_bukti: "Evidence link",
+    form_bukti_ph: "Paste link (optional)",
+    form_foto: "Attach photos or screenshots",
+    form_foto_note: "On mobile, photos attach automatically when sharing to WhatsApp. On desktop, attach them manually in the opened chat.",
+    form_bantuan: "How can we help you? (you may select both)",
+    chk_psikolog: "Psychological support",
+    chk_hukum: "Legal assistance",
+    form_submit: "Send report",
+    form_pass_note: "Never share your passwords.",
+    saran_title: "Critique & Suggestions",
+    saran_lead: "Share your thoughts to help make feelssafe a better safe space.",
+    saran_nama: "Name (optional)",
+    saran_pesan: "Your message",
+    saran_submit: "Send Feedback",
+    closing_body: "Don't let other people's hatred steal your happiness. You deserve to be heard, valued, and safe. It is okay to hurt, it is okay to rest, but never feel like you have to face everything alone.",
+    footer_title: "Need to Talk Directly?",
+    footer_desc: "Reach out to us on this number.",
+    footer_tag: "feelssafe — speak up bravely, free from hurt."
+  }
+};
+
+let currentLang = 'id';
+const langBtn = document.getElementById('lang-toggle');
+
+langBtn.addEventListener('click', () => {
+  currentLang = currentLang === 'id' ? 'en' : 'id';
+  document.documentElement.lang = currentLang;
+  langBtn.textContent = currentLang === 'id' ? 'EN' : 'ID';
+  applyLanguage();
+});
+
+function applyLanguage() {
+  const t = dict[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.innerHTML = t[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (t[key]) el.setAttribute('placeholder', t[key]);
+  });
+}
+
+// --- 3. EXTERNAL CASE SEARCH LOGIC ---
+const caseInput = document.getElementById('case-query');
+
+function openExternalSearch(type) {
+  const defaultQuery = currentLang === 'id' ? 'kasus cyberbullying' : 'cyberbullying cases';
+  const q = encodeURIComponent(caseInput.value.trim() || defaultQuery);
+  const url = type === 'scholar'
+    ? `https://scholar.google.com/scholar?q=${q}`
+    : `https://news.google.com/search?q=${q}&hl=${currentLang === 'id' ? 'id' : 'en-US'}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+document.getElementById('btn-search-news').addEventListener('click', () => openExternalSearch('news'));
+document.getElementById('btn-search-scholar').addEventListener('click', () => openExternalSearch('scholar'));
+caseInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') openExternalSearch('news');
+});
+
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    caseInput.value = btn.getAttribute('data-query');
+    openExternalSearch('news');
+  });
+});
+
+// --- WHATSAPP FORM HANDLERS (ORIGINAL + BILINGUAL SUPPORT) ---
+document.querySelector('.tel').setAttribute('href','tel:+6289514186218');
+
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=function(id){return document.getElementById(id).value.trim()||'-'};
+  var b=[].map.call(document.querySelectorAll('input[name=bantuan]:checked'),function(x){return x.value}).join(', ')||'-';
+  var t = currentLang === 'id'
+    ? '*Laporan feelssafe*\nNama: '+v('nama')+'\nKontak: '+v('kontak-pelapor')+'\nJenis: '+document.getElementById('jenis').value+'\nPlatform: '+v('platform')+'\nKronologi: '+v('kronologi')+'\nBukti: '+v('bukti')+'\nBantuan: '+b
+    : '*feelssafe Report*\nName: '+v('nama')+'\nContact: '+v('kontak-pelapor')+'\nType: '+document.getElementById('jenis').value+'\nPlatform: '+v('platform')+'\nChronology: '+v('kronologi')+'\nEvidence: '+v('bukti')+'\nSupport needed: '+b;
+  var fs=[].slice.call(document.getElementById('foto').files);
+  if(fs.length&&navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs,text:t}).catch(function(){});return;}
+  if(fs.length) t += currentLang === 'id' ? '\n(Foto bukti: '+fs.length+' file, dikirim terpisah di chat ini)' : '\n(Photo evidence: '+fs.length+' file(s), sent separately in this chat)';
+  window.open('https://wa.me/6289514186218?text='+encodeURIComponent(t),'_blank','noopener');
+});
+
+document.getElementById('s').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=document.getElementById('sn').value.trim()||'-';
+  var t = currentLang === 'id'
+    ? '*Kritik dan saran feelssafe*\nNama: '+n+'\nPesan: '+document.getElementById('sp').value.trim()
+    : '*feelssafe Feedback*\nName: '+n+'\nMessage: '+document.getElementById('sp').value.trim();
+  window.open('https://wa.me/6289514186218?text='+encodeURIComponent(t),'_blank','noopener');
+});
+
+document.getElementById('foto').addEventListener('change',function(){
+  if(this.files.length){
+    document.getElementById('fl').textContent = currentLang === 'id'
+      ? this.files.length+' foto dipilih.'
+      : this.files.length+' photo(s) selected.';
+  }
+});
+</script>
+</body>
+</html>
